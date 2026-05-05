@@ -14,7 +14,7 @@ class ClassReportPage(BasePage):
 
     GRADE_DROPDOWN = (
         By.XPATH,
-        "//div[@tabindex='0']//div[contains(text(),'Class') or contains(text(),'Grade') or contains(text(),'UKG') or contains(text(),'LKG')]"
+        "//div[@tabindex='0']//div[contains(text(),'Class') or contains(text(),'Grade') or contains(text(),'UKG') or contains(text(),'LKG') or contains(text(),'CT') or contains(text(),'ETC')]"
     )
 
     GRADE_OPTIONS = (By.XPATH, "//div[@role='dialog']//div[@tabindex='0']")

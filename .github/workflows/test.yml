@@ -33,37 +33,78 @@ jobs:
       - name: Install Chrome
         uses: browser-actions/setup-chrome@v1
 
-      # Smoke tests for PR
-      - name: Run Smoke Tests (PR)
-        if: github.event_name == 'pull_request'
+      - name: Run Smoke Tests
         run: |
           pytest -m smoke -n auto --alluredir=allure-results
 
-      # Regression tests for main + nightly
-      - name: Run Regression Tests (Main + Nightly)
-        if: github.event_name != 'pull_request'
-        run: |
-          pytest -m regression -n auto --alluredir=allure-results
 
-      # Allure report generation
+      - name: Install Allure CLI
+        run: |
+          npm install -g allure-commandline --save-dev
+          allure --version
+
       - name: Generate Allure Report
         run: |
-          pip install allure-pytest
           allure generate allure-results --clean -o allure-report
 
-      # Upload report
       - name: Upload Allure Report
         uses: actions/upload-artifact@v4
         with:
-          name: allure-report
+          name: smoke-allure-report
           path: allure-report
 
-      # Failure debugging
+
+  # ===================== REGRESSION TEST JOB =====================
+  regression-tests:
+    name: Regression Tests
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+
+    env:
+      TEACHER_WEB: https://esteacher.englishgurukul.in/
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+          playwright install || true
+
+      - name: Install Chrome
+        uses: browser-actions/setup-chrome@v1
+
+      - name: Run Regression Tests
+        run: |
+          pytest -m regression -n auto --alluredir=allure-results
+
+      - name: Install Allure CLI
+        run: |
+          npm install -g allure-commandline --save-dev
+          allure --version
+
+      - name: Generate Allure Report
+        run: |
+          allure generate allure-results --clean -o allure-report
+
+      - name: Upload Allure Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: regression-allure-report
+          path: allure-report
+
       - name: Upload screenshots (on failure)
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: screenshots
+          name: regression-screenshots
           path: |
             *.png
             reports/*.png
