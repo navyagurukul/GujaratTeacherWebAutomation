@@ -53,6 +53,37 @@ jobs:
           name: smoke-allure-report
           path: allure-report
 
+      - name: Preserve Allure History
+        shell: powershell
+        run: |
+          if (Test-Path "allure-report/history") {
+            Copy-Item -Recurse -Force allure-report/history allure-results/history
+          }    
+
+      - name: Add Environment Info
+        shell: powershell
+        run: |
+          @"
+          OS=Windows
+          Device=Android
+          Automation=Appium
+          Environment=QA
+          "@ | Out-File -Encoding utf8 allure-results/environment.properties   
+
+      - name: Add Executor Info
+        shell: powershell
+        run: |
+          @"
+          {
+            "name": "GitHub Actions",
+            "type": "github",
+            "url": "https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}",
+            "buildOrder": "${{ github.run_number }}",
+            "buildName": "${{ github.workflow }}",
+            "buildUrl": "https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          }
+          "@ | Out-File -Encoding utf8 allure-results/executor.json     
+
 
   # ===================== REGRESSION TEST JOB =====================
   regression-tests:
@@ -100,6 +131,13 @@ jobs:
           name: regression-allure-report
           path: allure-report
 
+      - name: Preserve Allure History
+        shell: powershell
+        run: |
+          if (Test-Path "allure-report/history") {
+            Copy-Item -Recurse -Force allure-report/history allure-results/history
+          }    
+
       - name: Upload screenshots (on failure)
         if: failure()
         uses: actions/upload-artifact@v4
@@ -108,3 +146,27 @@ jobs:
           path: |
             *.png
             reports/*.png
+
+      - name: Add Environment Info
+        shell: powershell
+        run: |
+            @"
+            OS=Windows
+            Device=Android
+            Automation=Appium
+            Environment=QA
+            "@ | Out-File -Encoding utf8 allure-results/environment.properties    
+
+      - name: Add Executor Info
+        shell: powershell
+        run: |
+          @"
+          {
+            "name": "GitHub Actions",
+            "type": "github",
+            "url": "https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}",
+            "buildOrder": "${{ github.run_number }}",
+            "buildName": "${{ github.workflow }}",
+            "buildUrl": "https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          }
+          "@ | Out-File -Encoding utf8 allure-results/executor.json      
